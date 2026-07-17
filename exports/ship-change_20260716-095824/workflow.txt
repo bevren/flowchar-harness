@@ -1,0 +1,14 @@
+Workflow: Ship a code change
+
+Nodes:
+  [start] terminal: 'Change requested'
+  [branch] process: 'Create a feature branch' — calls tool git_create_branch
+  [commit] process: 'Commit the changes' — calls tool git_commit
+  [pr] process: 'Open a pull request' — calls tool git_open_pull_request
+  [done] terminal: 'Done'
+
+Arrows (label = branch to follow when a tool result outcome matches it):
+  start -> branch
+  branch -> commit
+  commit -> pr
+  pr -> done

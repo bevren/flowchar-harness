@@ -1,0 +1,83 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "git_create_branch",
+      "description": "Create a new git branch from the current HEAD in a repository.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository path or name."
+          },
+          "branch": {
+            "type": "string",
+            "description": "New branch name."
+          }
+        },
+        "required": [
+          "repo",
+          "branch"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "git_commit",
+      "description": "Stage all changes and create a git commit with a message.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository path or name."
+          },
+          "message": {
+            "type": "string",
+            "description": "Commit message."
+          }
+        },
+        "required": [
+          "repo",
+          "message"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "git_open_pull_request",
+      "description": "Open a git pull request from a branch into a base branch.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository path or name."
+          },
+          "branch": {
+            "type": "string",
+            "description": "Source branch."
+          },
+          "base": {
+            "type": "string",
+            "description": "Base branch to merge into."
+          },
+          "title": {
+            "type": "string",
+            "description": "Pull request title."
+          }
+        },
+        "required": [
+          "repo",
+          "branch",
+          "title"
+        ]
+      }
+    }
+  }
+]

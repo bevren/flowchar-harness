@@ -1,0 +1,93 @@
+{
+  "flowchart": "Support ticket triage",
+  "exported_at": "2026-07-16T00:39:01",
+  "notes": "Steps with \"loop\": true may repeat. In tool_sequence_pattern a trailing + means that tool may be called one or more times in a row; all other tools must be called exactly once, in order.",
+  "paths": [
+    {
+      "id": 1,
+      "steps": [
+        {
+          "node": "New ticket",
+          "type": "action"
+        },
+        {
+          "node": "Fetch ticket details",
+          "type": "action",
+          "tool": "fetch_ticket_details"
+        },
+        {
+          "node": "Classify priority",
+          "type": "action",
+          "tool": "classify_priority"
+        },
+        {
+          "node": "Urgent?",
+          "type": "decision",
+          "outcome": "Yes"
+        },
+        {
+          "node": "Escalate to on-call",
+          "type": "action",
+          "tool": "escalate_to_oncall"
+        },
+        {
+          "node": "Done",
+          "type": "action"
+        }
+      ],
+      "tool_sequence": [
+        "fetch_ticket_details",
+        "classify_priority",
+        "escalate_to_oncall"
+      ],
+      "tool_sequence_pattern": [
+        "fetch_ticket_details",
+        "classify_priority",
+        "escalate_to_oncall"
+      ]
+    },
+    {
+      "id": 2,
+      "steps": [
+        {
+          "node": "New ticket",
+          "type": "action"
+        },
+        {
+          "node": "Fetch ticket details",
+          "type": "action",
+          "tool": "fetch_ticket_details"
+        },
+        {
+          "node": "Classify priority",
+          "type": "action",
+          "tool": "classify_priority"
+        },
+        {
+          "node": "Urgent?",
+          "type": "decision",
+          "outcome": "No"
+        },
+        {
+          "node": "Send auto-reply",
+          "type": "action",
+          "tool": "send_auto_reply"
+        },
+        {
+          "node": "Done",
+          "type": "action"
+        }
+      ],
+      "tool_sequence": [
+        "fetch_ticket_details",
+        "classify_priority",
+        "send_auto_reply"
+      ],
+      "tool_sequence_pattern": [
+        "fetch_ticket_details",
+        "classify_priority",
+        "send_auto_reply"
+      ]
+    }
+  ]
+}

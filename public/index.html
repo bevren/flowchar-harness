@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flowchart Maker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top bar -->
+  <header id="topbar">
+    <div class="brand">flowy</div>
+    <div class="divider"></div>
+    <input id="chart-name" type="text" value="Untitled" spellcheck="false" />
+    <span id="status" class="status saved">Saved</span>
+    <div class="spacer"></div>
+    <select id="chart-select" title="Open a flowchart"></select>
+    <button id="btn-new" class="btn" title="New flowchart">New</button>
+    <button id="btn-delete" class="btn danger" title="Delete this flowchart">Delete</button>
+    <button id="btn-export" class="btn" title="Export screenshot + tools.json + paths.json">Export</button>
+    <button id="btn-save" class="btn primary" title="Save (Ctrl+S)">Save</button>
+  </header>
+
+  <!-- Left tool rail -->
+  <nav id="toolbar">
+    <button class="tool active" data-tool="select" title="Select / move (V)">
+      <svg viewBox="0 0 24 24"><path d="M6 3l12 9-5.5 1L15 19l-2.5 1-2.4-6L6 17z" fill="currentColor"/></svg>
+    </button>
+    <button class="tool" data-tool="rect" title="Process — rectangle (R)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+    <button class="tool" data-tool="diamond" title="Decision — diamond (D)">
+      <svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="tool" data-tool="connect" title="Connector — drag between shapes (C)">
+      <svg viewBox="0 0 24 24"><path d="M4 18c8 0 8-12 16-12M16 3l4 3-4 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="rail-divider"></div>
+    <button id="btn-undo" class="tool" title="Undo (Ctrl+Z)">
+      <svg viewBox="0 0 24 24"><path d="M8 5L3 10l5 5M3 10h11a6 6 0 016 6v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btn-redo" class="tool" title="Redo (Ctrl+Y)">
+      <svg viewBox="0 0 24 24"><path d="M16 5l5 5-5 5M21 10H10a6 6 0 00-6 6v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+
+  <!-- Right sidebar: LLM tools -->
+  <aside id="sidebar">
+    <div class="sb-section" id="assign-section" style="display:none">
+      <h3>Selected shape</h3>
+      <div id="assign-node-name" class="assign-name"></div>
+      <label class="sb-label">Assigned tool
+        <select id="assign-tool"></select>
+      </label>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-header">
+        <h3>Tools</h3>
+        <button id="btn-mcp-import" class="btn small" title="Import tools from the MCP servers in mcp.json">⇩ MCP</button>
+        <button id="btn-add-tool" class="btn small">+ Add</button>
+      </div>
+      <p class="sb-hint">OpenAI function-calling format. Select a shape to assign a tool to it.</p>
+      <div id="tool-list"></div>
+    </div>
+
+    <div class="sb-section" id="tool-editor" style="display:none">
+      <h3 id="tool-editor-title">New tool</h3>
+      <label class="sb-label">Name
+        <input id="tool-name" type="text" placeholder="check_stock" spellcheck="false" />
+      </label>
+      <label class="sb-label">Description
+        <textarea id="tool-desc" rows="2" placeholder="Check whether the ordered item is in stock"></textarea>
+      </label>
+      <label class="sb-label">Parameters (JSON Schema)
+        <textarea id="tool-params" rows="9" spellcheck="false"></textarea>
+      </label>
+      <div class="sb-actions">
+        <button id="btn-tool-save" class="btn primary small">Save tool</button>
+        <button id="btn-tool-cancel" class="btn small">Cancel</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Canvas -->
+  <main id="canvas-wrap">
+    <svg id="canvas">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="#1f2430" />
+        </marker>
+        <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" fill="#dfe3ea" />
+        </pattern>
+      </defs>
+      <rect id="bg" x="-10000" y="-10000" width="20000" height="20000" fill="url(#dots)" />
+      <g id="viewport">
+        <g id="edges-layer"></g>
+        <g id="nodes-layer"></g>
+        <g id="overlay-layer"></g>
+      </g>
+    </svg>
+
+    <!-- Floating toolbar for the selected shape -->
+    <div id="node-toolbar" class="hidden">
+      <button class="swatch" data-color="#FFD644" style="background:#FFD644"></button>
+      <button class="swatch" data-color="#A9A3F0" style="background:#A9A3F0"></button>
+      <button class="swatch" data-color="#57AEF0" style="background:#57AEF0"></button>
+      <button class="swatch" data-color="#F9A8C7" style="background:#F9A8C7"></button>
+      <button class="swatch" data-color="#B7E28A" style="background:#B7E28A"></button>
+      <button class="swatch" data-color="#E5E7EB" style="background:#E5E7EB"></button>
+      <div class="tb-divider"></div>
+      <button class="font-btn" data-delta="-2" title="Smaller text">A−</button>
+      <button class="font-btn" data-delta="2" title="Larger text">A+</button>
+      <div class="tb-divider"></div>
+      <button id="btn-del-node" title="Delete (Del)">🗑</button>
+    </div>
+
+    <!-- Floating toolbar for the selected connector -->
+    <div id="edge-toolbar" class="hidden">
+      <button id="btn-edge-label" title="Add / edit label">✎ Label</button>
+      <div class="tb-divider"></div>
+      <button class="font-btn" data-delta="-2" title="Smaller text">A−</button>
+      <button class="font-btn" data-delta="2" title="Larger text">A+</button>
+      <div class="tb-divider"></div>
+      <button id="btn-del-edge" title="Delete (Del)">🗑</button>
+    </div>
+
+    <!-- Inline text editor -->
+    <textarea id="text-editor" class="hidden" spellcheck="false"></textarea>
+
+    <!-- Zoom controls -->
+    <div id="zoom-controls">
+      <button id="zoom-out" title="Zoom out">−</button>
+      <span id="zoom-level">100%</span>
+      <button id="zoom-in" title="Zoom in">+</button>
+      <button id="zoom-fit" title="Fit to content">⛶</button>
+    </div>
+
+    <div id="hint">Double-click a shape or connector to edit its text · Drag from a port (○) to connect shapes · Drop back on the same process shape to make a loop</div>
+  </main>
+
+  <!-- MCP import modal -->
+  <div id="mcp-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Import MCP tools</h3>
+        <button id="mcp-close" class="modal-x" title="Close">✕</button>
+      </div>
+      <div class="modal-sub">
+        <input id="mcp-filter" type="text" placeholder="Filter tools…" spellcheck="false" />
+        <span id="mcp-count" class="mcp-count"></span>
+      </div>
+      <div id="mcp-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <label class="mcp-selall"><input id="mcp-selectall" type="checkbox" /> Select all</label>
+        <div class="spacer"></div>
+        <button id="mcp-cancel" class="btn small">Cancel</button>
+        <button id="mcp-import" class="btn primary small">Import selected</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

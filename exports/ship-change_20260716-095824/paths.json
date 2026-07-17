@@ -1,0 +1,45 @@
+{
+  "flowchart": "Ship a code change",
+  "exported_at": "2026-07-16T09:58:24",
+  "notes": "Steps with \"loop\": true may repeat. In tool_sequence_pattern a trailing + means that tool may be called one or more times in a row; all other tools must be called exactly once, in order.",
+  "paths": [
+    {
+      "id": 1,
+      "steps": [
+        {
+          "node": "Change requested",
+          "type": "action"
+        },
+        {
+          "node": "Create a feature branch",
+          "type": "action",
+          "tool": "git_create_branch"
+        },
+        {
+          "node": "Commit the changes",
+          "type": "action",
+          "tool": "git_commit"
+        },
+        {
+          "node": "Open a pull request",
+          "type": "action",
+          "tool": "git_open_pull_request"
+        },
+        {
+          "node": "Done",
+          "type": "action"
+        }
+      ],
+      "tool_sequence": [
+        "git_create_branch",
+        "git_commit",
+        "git_open_pull_request"
+      ],
+      "tool_sequence_pattern": [
+        "git_create_branch",
+        "git_commit",
+        "git_open_pull_request"
+      ]
+    }
+  ]
+}

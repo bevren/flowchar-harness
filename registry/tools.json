@@ -1,0 +1,306 @@
+{
+  "tools": {
+    "fetch_ticket_details": {
+      "name": "fetch_ticket_details",
+      "description": "Retrieve full details for a support ticket by its ID.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "The unique identifier of the support ticket"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ]
+      },
+      "outcomes": null,
+      "implemented": true,
+      "table_sql": "CREATE TABLE IF NOT EXISTS tickets (\n  ticket_id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  description TEXT,\n  status TEXT NOT NULL DEFAULT 'open',\n  customer_id TEXT,\n  priority TEXT NOT NULL DEFAULT 'normal',\n  created_at TEXT\n);\n\nINSERT INTO tickets (ticket_id, title, description, status, customer_id, priority, created_at) VALUES\n  ('TKT-001', 'Login page broken', 'Users cannot log in to the dashboard since this morning. The page returns a 500 error.', 'open', 'CUST-001', 'normal', '2024-01-15T09:00:00'),\n  ('TKT-002', 'Urgent: Payment system outage', 'Payment processing is completely down. All transactions are failing. This is critical and affecting revenue immediately.', 'open', 'CUST-002', 'urgent', '2024-01-15T10:30:00'),\n  ('TKT-003', 'Feature request: Dark mode', 'It would be nice to have a dark mode option for the application.', 'open', 'CUST-001', 'low', '2024-01-15T11:00:00');",
+      "code": "def fetch_ticket_details(db, args):\n    ticket_id = args[\"ticket_id\"]\n    cursor = db.execute(\"SELECT ticket_id, title, description, status, customer_id, priority, created_at FROM tickets WHERE ticket_id = ?\", (ticket_id,))\n    row = cursor.fetchone()\n    if row is None:\n        return {\"status\": \"error\", \"error\": f\"Ticket {ticket_id} not found\"}\n    return {\n        \"status\": \"ok\",\n        \"ticket_id\": row[\"ticket_id\"],\n        \"title\": row[\"title\"],\n        \"description\": row[\"description\"],\n        \"ticket_status\": row[\"status\"],\n        \"customer_id\": row[\"customer_id\"],\n        \"priority\": row[\"priority\"],\n        \"created_at\": row[\"created_at\"]\n    }",
+      "sample_args": {
+        "ticket_id": "TKT-001"
+      },
+      "created_by": "fill-missing-tools",
+      "created_at": "2026-07-16T00:29:13",
+      "implemented_by": "tool_maker",
+      "implemented_at": "2026-07-16T08:13:21"
+    },
+    "classify_priority": {
+      "name": "classify_priority",
+      "description": "Analyze ticket details and classify whether the ticket is urgent or not.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "The unique identifier of the support ticket"
+          },
+          "title": {
+            "type": "string",
+            "description": "The ticket title/subject"
+          },
+          "description": {
+            "type": "string",
+            "description": "The ticket description/body"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "title",
+          "description"
+        ]
+      },
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "implemented": true,
+      "table_sql": "CREATE TABLE IF NOT EXISTS tickets (\n  ticket_id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  description TEXT,\n  status TEXT NOT NULL DEFAULT 'open',\n  customer_id TEXT,\n  priority TEXT NOT NULL DEFAULT 'normal',\n  created_at TEXT\n);\n\nINSERT INTO tickets (ticket_id, title, description, status, customer_id, priority, created_at) VALUES\n  ('TKT-001', 'Login page broken', 'Users cannot log in to the dashboard since this morning. The page returns a 500 error.', 'open', 'CUST-001', 'normal', '2024-01-15T09:00:00'),\n  ('TKT-002', 'Urgent: Payment system outage', 'Payment processing is completely down. All transactions are failing. This is critical and affecting revenue immediately.', 'open', 'CUST-002', 'urgent', '2024-01-15T10:30:00'),\n  ('TKT-003', 'Feature request: Dark mode', 'It would be nice to have a dark mode option for the application.', 'open', 'CUST-001', 'low', '2024-01-15T11:00:00');",
+      "code": "def classify_priority(db, args):\n    ticket_id = args[\"ticket_id\"]\n    title = args[\"title\"].lower()\n    description = args[\"description\"].lower()\n    \n    urgent_keywords = [\n        \"urgent\", \"critical\", \"emergency\", \"outage\", \"down\", \"broken\",\n        \"severe\", \"crash\", \"data loss\", \"security breach\", \"production\",\n        \"p0\", \"p1\", \"blocker\", \"incident\", \"failure\", \"billion\",\n        \"revenue\", \"immediate\", \"cannot access\", \"complete failure\"\n    ]\n    \n    combined = title + \" \" + description\n    is_urgent = any(kw in combined for kw in urgent_keywords)\n    \n    outcome = \"Yes\" if is_urgent else \"No\"\n    \n    return {\n        \"status\": \"ok\",\n        \"ticket_id\": ticket_id,\n        \"is_urgent\": is_urgent,\n        \"outcome\": outcome\n    }",
+      "sample_args": {
+        "ticket_id": "TKT-002",
+        "title": "Urgent: Payment system outage",
+        "description": "Payment processing is completely down. All transactions are failing. This is critical and affecting revenue immediately."
+      },
+      "created_by": "fill-missing-tools",
+      "created_at": "2026-07-16T00:29:13",
+      "implemented_by": "tool_maker",
+      "implemented_at": "2026-07-16T08:13:25"
+    },
+    "escalate_to_oncall": {
+      "name": "escalate_to_oncall",
+      "description": "Escalate a support ticket to the on-call engineer for immediate attention.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "The unique identifier of the support ticket"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Reason for escalation"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "reason"
+        ]
+      },
+      "outcomes": null,
+      "implemented": true,
+      "table_sql": "CREATE TABLE IF NOT EXISTS tickets (\n  ticket_id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  description TEXT,\n  status TEXT NOT NULL DEFAULT 'open',\n  customer_id TEXT,\n  priority TEXT NOT NULL DEFAULT 'normal',\n  created_at TEXT\n);\n\nCREATE TABLE IF NOT EXISTS escalations (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  ticket_id TEXT NOT NULL,\n  reason TEXT,\n  escalated_at TEXT,\n  FOREIGN KEY (ticket_id) REFERENCES tickets(ticket_id)\n);\n\nINSERT INTO tickets (ticket_id, title, description, status, customer_id, priority, created_at) VALUES\n  ('TKT-001', 'Login page broken', 'Users cannot log in to the dashboard since this morning. The page returns a 500 error.', 'open', 'CUST-001', 'normal', '2024-01-15T09:00:00'),\n  ('TKT-002', 'Urgent: Payment system outage', 'Payment processing is completely down. All transactions are failing. This is critical and affecting revenue immediately.', 'open', 'CUST-002', 'urgent', '2024-01-15T10:30:00'),\n  ('TKT-003', 'Feature request: Dark mode', 'It would be nice to have a dark mode option for the application.', 'open', 'CUST-001', 'low', '2024-01-15T11:00:00');",
+      "code": "from datetime import datetime\n\ndef escalate_to_oncall(db, args):\n    ticket_id = args[\"ticket_id\"]\n    reason = args[\"reason\"]\n    \n    # Verify ticket exists\n    cursor = db.execute(\"SELECT ticket_id, status FROM tickets WHERE ticket_id = ?\", (ticket_id,))\n    row = cursor.fetchone()\n    if row is None:\n        return {\"status\": \"error\", \"error\": f\"Ticket {ticket_id} not found\"}\n    \n    # Update ticket status to escalated\n    db.execute(\"UPDATE tickets SET status = 'escalated', priority = 'urgent' WHERE ticket_id = ?\", (ticket_id,))\n    \n    # Record the escalation\n    escalated_at = datetime.utcnow().isoformat()\n    db.execute(\n        \"INSERT INTO escalations (ticket_id, reason, escalated_at) VALUES (?, ?, ?)\",\n        (ticket_id, reason, escalated_at)\n    )\n    db.commit()\n    \n    return {\n        \"status\": \"ok\",\n        \"ticket_id\": ticket_id,\n        \"ticket_status\": \"escalated\",\n        \"reason\": reason,\n        \"escalated_at\": escalated_at\n    }",
+      "sample_args": {
+        "ticket_id": "TKT-002",
+        "reason": "Payment system outage causing revenue loss"
+      },
+      "created_by": "fill-missing-tools",
+      "created_at": "2026-07-16T00:29:13",
+      "implemented_by": "tool_maker",
+      "implemented_at": "2026-07-16T08:13:30"
+    },
+    "send_auto_reply": {
+      "name": "send_auto_reply",
+      "description": "Send an automated acknowledgment reply to the ticket submitter.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "The unique identifier of the support ticket"
+          },
+          "message": {
+            "type": "string",
+            "description": "The auto-reply message body"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "message"
+        ]
+      },
+      "outcomes": null,
+      "implemented": true,
+      "table_sql": "CREATE TABLE IF NOT EXISTS tickets (\n  ticket_id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  description TEXT,\n  status TEXT NOT NULL DEFAULT 'open',\n  customer_id TEXT,\n  priority TEXT NOT NULL DEFAULT 'normal',\n  created_at TEXT\n);\n\nCREATE TABLE IF NOT EXISTS auto_replies (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  ticket_id TEXT NOT NULL,\n  message TEXT,\n  sent_at TEXT,\n  FOREIGN KEY (ticket_id) REFERENCES tickets(ticket_id)\n);\n\nINSERT INTO tickets (ticket_id, title, description, status, customer_id, priority, created_at) VALUES\n  ('TKT-001', 'Login page broken', 'Users cannot log in to the dashboard since this morning. The page returns a 500 error.', 'open', 'CUST-001', 'normal', '2024-01-15T09:00:00'),\n  ('TKT-002', 'Urgent: Payment system outage', 'Payment processing is completely down. All transactions are failing. This is critical and affecting revenue immediately.', 'open', 'CUST-002', 'urgent', '2024-01-15T10:30:00'),\n  ('TKT-003', 'Feature request: Dark mode', 'It would be nice to have a dark mode option for the application.', 'open', 'CUST-001', 'low', '2024-01-15T11:00:00');",
+      "code": "from datetime import datetime\n\ndef send_auto_reply(db, args):\n    ticket_id = args[\"ticket_id\"]\n    message = args[\"message\"]\n    \n    # Verify ticket exists\n    cursor = db.execute(\"SELECT ticket_id FROM tickets WHERE ticket_id = ?\", (ticket_id,))\n    row = cursor.fetchone()\n    if row is None:\n        return {\"status\": \"error\", \"error\": f\"Ticket {ticket_id} not found\"}\n    \n    sent_at = datetime.utcnow().isoformat()\n    db.execute(\n        \"INSERT INTO auto_replies (ticket_id, message, sent_at) VALUES (?, ?, ?)\",\n        (ticket_id, message, sent_at)\n    )\n    db.commit()\n    \n    return {\n        \"status\": \"ok\",\n        \"ticket_id\": ticket_id,\n        \"message\": message,\n        \"sent_at\": sent_at\n    }",
+      "sample_args": {
+        "ticket_id": "TKT-001",
+        "message": "Thank you for contacting support. We have received your ticket and will investigate the login issue shortly."
+      },
+      "created_by": "fill-missing-tools",
+      "created_at": "2026-07-16T00:29:13",
+      "implemented_by": "tool_maker",
+      "implemented_at": "2026-07-16T08:13:34"
+    },
+    "issue_refund": {
+      "name": "issue_refund",
+      "description": "Issue a refund to the customer for the eligible amount",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "customer_id": {
+            "type": "string",
+            "description": "The ID of the customer"
+          },
+          "amount": {
+            "type": "number",
+            "description": "The refund amount"
+          }
+        },
+        "required": [
+          "customer_id"
+        ]
+      },
+      "outcomes": null,
+      "implemented": true,
+      "table_sql": "\nCREATE TABLE customers (\n    customer_id TEXT PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT NOT NULL\n);\nCREATE TABLE refunds (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    customer_id TEXT NOT NULL,\n    amount REAL NOT NULL,\n    status TEXT NOT NULL DEFAULT 'pending',\n    issued_at TEXT,\n    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)\n);\nINSERT INTO customers VALUES ('CUST-001', 'Alice Smith', 'alice@example.com');\nINSERT INTO customers VALUES ('CUST-002', 'Bob Jones', 'bob@example.com');\n",
+      "code": "\ndef issue_refund(db, args):\n    from datetime import datetime\n\n    customer_id = args.get(\"customer_id\")\n    amount = args.get(\"amount\")\n\n    if amount is None:\n        return {\"status\": \"error\", \"error\": \"Refund amount is required\"}\n\n    if amount <= 0:\n        return {\"status\": \"error\", \"error\": \"Refund amount must be positive\"}\n\n    # Verify customer exists\n    cur = db.execute(\"SELECT customer_id FROM customers WHERE customer_id = ?\", (customer_id,))\n    row = cur.fetchone()\n    if row is None:\n        return {\"status\": \"error\", \"error\": f\"Customer '{customer_id}' not found\"}\n\n    issued_at = datetime.utcnow().isoformat()\n    db.execute(\n        \"INSERT INTO refunds (customer_id, amount, status, issued_at) VALUES (?, ?, 'issued', ?)\",\n        (customer_id, amount, issued_at)\n    )\n    db.commit()\n\n    return {\n        \"status\": \"ok\",\n        \"customer_id\": customer_id,\n        \"amount\": amount,\n        \"refund_status\": \"issued\",\n        \"issued_at\": issued_at\n    }\n",
+      "sample_args": {
+        "customer_id": "CUST-001",
+        "amount": 49.99
+      },
+      "created_by": "wire-and-name",
+      "created_at": "2026-07-16T00:29:32",
+      "implemented_by": "tool_maker",
+      "implemented_at": "2026-07-16T00:30:48"
+    },
+    "reject_refund_request": {
+      "name": "reject_refund_request",
+      "description": "Reject a refund request and notify the customer with the reason",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "customer_id": {
+            "type": "string",
+            "description": "The ID of the customer"
+          },
+          "reason": {
+            "type": "string",
+            "description": "The reason for rejecting the refund"
+          }
+        },
+        "required": [
+          "customer_id",
+          "reason"
+        ]
+      },
+      "outcomes": null,
+      "implemented": true,
+      "table_sql": "\nCREATE TABLE customers (\n    customer_id TEXT PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT NOT NULL\n);\nCREATE TABLE refunds (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    customer_id TEXT NOT NULL,\n    amount REAL NOT NULL,\n    status TEXT NOT NULL DEFAULT 'pending',\n    issued_at TEXT,\n    rejection_reason TEXT,\n    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)\n);\nINSERT INTO customers VALUES ('CUST-001', 'Alice Smith', 'alice@example.com');\nINSERT INTO customers VALUES ('CUST-002', 'Bob Jones', 'bob@example.com');\n",
+      "code": "\ndef reject_refund_request(db, args):\n    from datetime import datetime\n\n    customer_id = args.get(\"customer_id\")\n    reason = args.get(\"reason\", \"\")\n\n    # Verify customer exists\n    cur = db.execute(\"SELECT customer_id FROM customers WHERE customer_id = ?\", (customer_id,))\n    row = cur.fetchone()\n    if row is None:\n        return {\"status\": \"error\", \"error\": f\"Customer '{customer_id}' not found\"}\n\n    rejected_at = datetime.utcnow().isoformat()\n    db.execute(\n        \"INSERT INTO refunds (customer_id, amount, status, issued_at, rejection_reason) VALUES (?, 0, 'rejected', ?, ?)\",\n        (customer_id, rejected_at, reason)\n    )\n    db.commit()\n\n    return {\n        \"status\": \"ok\",\n        \"customer_id\": customer_id,\n        \"refund_status\": \"rejected\",\n        \"reason\": reason,\n        \"rejected_at\": rejected_at\n    }\n",
+      "sample_args": {
+        "customer_id": "CUST-002",
+        "reason": "Refund request is past the 30-day return window."
+      },
+      "created_by": "wire-and-name",
+      "created_at": "2026-07-16T00:29:32",
+      "implemented_by": "tool_maker",
+      "implemented_at": "2026-07-16T00:30:51"
+    },
+    "git_create_branch": {
+      "name": "git_create_branch",
+      "description": "Create a new git branch from the current HEAD in a repository.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository path or name."
+          },
+          "branch": {
+            "type": "string",
+            "description": "New branch name."
+          }
+        },
+        "required": [
+          "repo",
+          "branch"
+        ]
+      },
+      "outcomes": null,
+      "implemented": true,
+      "source": "mcp",
+      "table_sql": null,
+      "code": null,
+      "sample_args": null,
+      "created_by": "mcp:demo",
+      "created_at": "2026-07-16T09:57:36",
+      "implemented_by": "mcp:demo",
+      "implemented_at": "2026-07-16T09:57:36"
+    },
+    "git_commit": {
+      "name": "git_commit",
+      "description": "Stage all changes and create a git commit with a message.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository path or name."
+          },
+          "message": {
+            "type": "string",
+            "description": "Commit message."
+          }
+        },
+        "required": [
+          "repo",
+          "message"
+        ]
+      },
+      "outcomes": null,
+      "implemented": true,
+      "source": "mcp",
+      "table_sql": null,
+      "code": null,
+      "sample_args": null,
+      "created_by": "mcp:demo",
+      "created_at": "2026-07-16T09:57:45",
+      "implemented_by": "mcp:demo",
+      "implemented_at": "2026-07-16T09:57:45"
+    },
+    "git_open_pull_request": {
+      "name": "git_open_pull_request",
+      "description": "Open a git pull request from a branch into a base branch.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository path or name."
+          },
+          "branch": {
+            "type": "string",
+            "description": "Source branch."
+          },
+          "base": {
+            "type": "string",
+            "description": "Base branch to merge into."
+          },
+          "title": {
+            "type": "string",
+            "description": "Pull request title."
+          }
+        },
+        "required": [
+          "repo",
+          "branch",
+          "title"
+        ]
+      },
+      "outcomes": null,
+      "implemented": true,
+      "source": "mcp",
+      "table_sql": null,
+      "code": null,
+      "sample_args": null,
+      "created_by": "mcp:demo",
+      "created_at": "2026-07-16T09:57:48",
+      "implemented_by": "mcp:demo",
+      "implemented_at": "2026-07-16T09:57:48"
+    }
+  }
+}

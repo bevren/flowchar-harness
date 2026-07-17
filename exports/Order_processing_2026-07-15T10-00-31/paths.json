@@ -1,0 +1,159 @@
+{
+  "flowchart": "Order processing",
+  "exported_at": "2026-07-15T10:00:31.005Z",
+  "notes": "Steps with \"loop\": true may repeat. In tool_sequence_pattern a trailing + means that tool may be called one or more times in a row; all other tools must be called exactly once, in order.",
+  "paths": [
+    {
+      "id": 1,
+      "steps": [
+        {
+          "node": "Order",
+          "type": "action"
+        },
+        {
+          "node": "Receive order",
+          "type": "action",
+          "tool": "receive_order"
+        },
+        {
+          "node": "Check stock",
+          "type": "action",
+          "tool": "check_stock"
+        },
+        {
+          "node": "In stock?",
+          "type": "decision",
+          "outcome": "Out of stock"
+        },
+        {
+          "node": "Cancel order",
+          "type": "action",
+          "tool": "cancel_order"
+        }
+      ],
+      "tool_sequence": [
+        "receive_order",
+        "check_stock",
+        "cancel_order"
+      ],
+      "tool_sequence_pattern": [
+        "receive_order",
+        "check_stock",
+        "cancel_order"
+      ]
+    },
+    {
+      "id": 2,
+      "steps": [
+        {
+          "node": "Order",
+          "type": "action"
+        },
+        {
+          "node": "Receive order",
+          "type": "action",
+          "tool": "receive_order"
+        },
+        {
+          "node": "Check stock",
+          "type": "action",
+          "tool": "check_stock"
+        },
+        {
+          "node": "In stock?",
+          "type": "decision",
+          "outcome": "In stock"
+        },
+        {
+          "node": "Check credit card",
+          "type": "action",
+          "tool": "check_credit_card"
+        },
+        {
+          "node": "Card valid?",
+          "type": "decision",
+          "outcome": "Valid"
+        },
+        {
+          "node": "Process credit card",
+          "type": "action",
+          "tool": "process_credit_card"
+        },
+        {
+          "node": "Deliver",
+          "type": "action",
+          "tool": "deliver_order"
+        },
+        {
+          "node": "Receive",
+          "type": "action"
+        }
+      ],
+      "tool_sequence": [
+        "receive_order",
+        "check_stock",
+        "check_credit_card",
+        "process_credit_card",
+        "deliver_order"
+      ],
+      "tool_sequence_pattern": [
+        "receive_order",
+        "check_stock",
+        "check_credit_card",
+        "process_credit_card",
+        "deliver_order"
+      ]
+    },
+    {
+      "id": 3,
+      "steps": [
+        {
+          "node": "Order",
+          "type": "action"
+        },
+        {
+          "node": "Receive order",
+          "type": "action",
+          "tool": "receive_order"
+        },
+        {
+          "node": "Check stock",
+          "type": "action",
+          "tool": "check_stock"
+        },
+        {
+          "node": "In stock?",
+          "type": "decision",
+          "outcome": "In stock"
+        },
+        {
+          "node": "Check credit card",
+          "type": "action",
+          "tool": "check_credit_card"
+        },
+        {
+          "node": "Card valid?",
+          "type": "decision",
+          "outcome": "Invalid"
+        },
+        {
+          "node": "Cancel order",
+          "type": "action",
+          "tool": "cancel_order"
+        }
+      ],
+      "tool_sequence": [
+        "receive_order",
+        "check_stock",
+        "check_credit_card",
+        "cancel_order"
+      ],
+      "tool_sequence_pattern": [
+        "receive_order",
+        "check_stock",
+        "check_credit_card",
+        "cancel_order"
+      ]
+    }
+  ]
+}

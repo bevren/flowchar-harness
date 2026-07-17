@@ -1,0 +1,119 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "receive_order",
+      "description": "Register an incoming customer order",
+      "parameters": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "The order identifier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "check_stock",
+      "description": "Check whether the ordered item is in stock",
+      "parameters": {
+        "properties": {
+          "sku": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sku"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "cancel_order",
+      "description": "Cancel the order",
+      "parameters": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "reason"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "check_credit_card",
+      "description": "Validate the customer credit card",
+      "parameters": {
+        "properties": {
+          "card_token": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "card_token"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "process_credit_card",
+      "description": "Charge the customer credit card",
+      "parameters": {
+        "properties": {
+          "card_token": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "card_token",
+          "amount"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "deliver_order",
+      "description": "Ship the order to the customer",
+      "parameters": {
+        "properties": {
+          "order_id": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id"
+        ]
+      }
+    }
+  }
+]

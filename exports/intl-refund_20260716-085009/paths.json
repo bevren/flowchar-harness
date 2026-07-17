@@ -1,0 +1,45 @@
+{
+  "flowchart": "International refund",
+  "exported_at": "2026-07-16T08:50:09",
+  "notes": "Steps with \"loop\": true may repeat. In tool_sequence_pattern a trailing + means that tool may be called one or more times in a row; all other tools must be called exactly once, in order.",
+  "paths": [
+    {
+      "id": 1,
+      "steps": [
+        {
+          "node": "New refund request",
+          "type": "action"
+        },
+        {
+          "node": "Fetch ticket details",
+          "type": "action",
+          "tool": "fetch_ticket_details"
+        },
+        {
+          "node": "Convert refund amount to USD",
+          "type": "action",
+          "tool": "convert_currency"
+        },
+        {
+          "node": "Issue refund",
+          "type": "action",
+          "tool": "issue_refund"
+        },
+        {
+          "node": "Done",
+          "type": "action"
+        }
+      ],
+      "tool_sequence": [
+        "fetch_ticket_details",
+        "convert_currency",
+        "issue_refund"
+      ],
+      "tool_sequence_pattern": [
+        "fetch_ticket_details",
+        "convert_currency",
+        "issue_refund"
+      ]
+    }
+  ]
+}

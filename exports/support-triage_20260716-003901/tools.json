@@ -1,0 +1,98 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "fetch_ticket_details",
+      "description": "Retrieve full details for a support ticket by its ID.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "The unique identifier of the support ticket"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "classify_priority",
+      "description": "Analyze ticket details and classify whether the ticket is urgent or not.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "The unique identifier of the support ticket"
+          },
+          "title": {
+            "type": "string",
+            "description": "The ticket title/subject"
+          },
+          "description": {
+            "type": "string",
+            "description": "The ticket description/body"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "title",
+          "description"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "escalate_to_oncall",
+      "description": "Escalate a support ticket to the on-call engineer for immediate attention.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "The unique identifier of the support ticket"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Reason for escalation"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "reason"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_auto_reply",
+      "description": "Send an automated acknowledgment reply to the ticket submitter.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "The unique identifier of the support ticket"
+          },
+          "message": {
+            "type": "string",
+            "description": "The auto-reply message body"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "message"
+        ]
+      }
+    }
+  }
+]

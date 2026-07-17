@@ -1,0 +1,19 @@
+Workflow: Support ticket triage
+
+Nodes:
+  [start] terminal: 'New ticket'
+  [fetch] process: 'Fetch ticket details' — calls tool fetch_ticket_details
+  [classify] process: 'Classify priority' — calls tool classify_priority
+  [urgent] decision: 'Urgent?'
+  [escalate] process: 'Escalate to on-call' — calls tool escalate_to_oncall
+  [reply] process: 'Send auto-reply' — calls tool send_auto_reply
+  [done] terminal: 'Done'
+
+Arrows (label = branch to follow when a tool result outcome matches it):
+  start -> fetch
+  fetch -> classify
+  classify -> urgent
+  urgent -> escalate  "Yes"
+  urgent -> reply  "No"
+  escalate -> done
+  reply -> done

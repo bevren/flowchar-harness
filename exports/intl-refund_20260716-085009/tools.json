@@ -1,0 +1,73 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "fetch_ticket_details",
+      "description": "Retrieve full details for a support ticket by its ID.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "The unique identifier of the support ticket"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "convert_currency",
+      "description": "Convert an amount between USD, EUR, GBP and TRY at fixed demo rates.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "Amount to convert."
+          },
+          "from_currency": {
+            "type": "string",
+            "description": "Source currency code, e.g. USD."
+          },
+          "to_currency": {
+            "type": "string",
+            "description": "Target currency code, e.g. EUR."
+          }
+        },
+        "required": [
+          "amount",
+          "from_currency",
+          "to_currency"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "issue_refund",
+      "description": "Issue a refund to the customer for the eligible amount",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "customer_id": {
+            "type": "string",
+            "description": "The ID of the customer"
+          },
+          "amount": {
+            "type": "number",
+            "description": "The refund amount"
+          }
+        },
+        "required": [
+          "customer_id"
+        ]
+      }
+    }
+  }
+]

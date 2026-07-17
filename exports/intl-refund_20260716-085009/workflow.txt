@@ -1,0 +1,14 @@
+Workflow: International refund
+
+Nodes:
+  [start] terminal: 'New refund request'
+  [fetch] process: 'Fetch ticket details' — calls tool fetch_ticket_details
+  [convert] process: 'Convert refund amount to USD' — calls tool convert_currency
+  [refund] process: 'Issue refund' — calls tool issue_refund
+  [done] terminal: 'Done'
+
+Arrows (label = branch to follow when a tool result outcome matches it):
+  start -> fetch
+  fetch -> convert
+  convert -> refund
+  refund -> done

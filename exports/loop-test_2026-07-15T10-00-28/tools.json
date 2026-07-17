@@ -1,0 +1,32 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "fetch_page",
+      "description": "Fetch one page of results",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "summarize",
+      "description": "Summarize all fetched pages",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
+  }
+]

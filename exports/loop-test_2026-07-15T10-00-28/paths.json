@@ -1,0 +1,45 @@
+{
+  "flowchart": "loop-test",
+  "exported_at": "2026-07-15T10:00:28.285Z",
+  "notes": "Steps with \"loop\": true may repeat. In tool_sequence_pattern a trailing + means that tool may be called one or more times in a row; all other tools must be called exactly once, in order.",
+  "paths": [
+    {
+      "id": 1,
+      "steps": [
+        {
+          "node": "Start",
+          "type": "action"
+        },
+        {
+          "node": "Fetch page",
+          "type": "action",
+          "tool": "fetch_page",
+          "loop": true,
+          "loop_condition": "next page"
+        },
+        {
+          "node": "More pages?",
+          "type": "decision",
+          "outcome": "No"
+        },
+        {
+          "node": "Summarize",
+          "type": "action",
+          "tool": "summarize"
+        },
+        {
+          "node": "End",
+          "type": "action"
+        }
+      ],
+      "tool_sequence": [
+        "fetch_page",
+        "summarize"
+      ],
+      "tool_sequence_pattern": [
+        "fetch_page+",
+        "summarize"
+      ]
+    }
+  ]
+}
